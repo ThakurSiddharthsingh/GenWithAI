@@ -1,0 +1,104 @@
+/* Global Styles */
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f3f4f6; /* light gray */
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+nav {
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+nav .logo {
+    color: #2563eb; /* blue */
+    font-size: 1.75rem;
+    font-weight: bold;
+}
+
+nav .user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+nav .user-info span {
+    font-weight: 500;
+    color: #374151; /* gray */
+}
+
+nav .user-info a {
+    background-color: #ef4444; /* red */
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+nav .user-info a:hover {
+    background-color: #dc2626; /* darker red */
+}
+
+/* Dashboard Container */
+.container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.container h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #1f2937; /* dark gray */
+    margin-bottom: 2rem;
+}
+
+/* Cards Grid */
+.grid-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+/* Individual Card */
+.card {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    padding: 2rem 1rem;
+    transition: 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+
+.card img {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 1rem;
+}
+
+.card h2 {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: #111827; /* very dark gray */
+}
+
+.card p {
+    color: #6b7280; /* medium gray */
+    font-size: 0.95rem;
+}

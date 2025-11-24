@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Faculty</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { height: 100%; width: 100%; overflow-x: hidden; background: #0b0c2a; color: #fff; position: relative; }
+
+        /* Navbar */
+        nav {
+            width: 100%; height: 70px;
+            background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 5;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; letter-spacing: 1px; }
+        nav .nav-links { display: flex; list-style: none; gap: 20px; }
+        nav .nav-links li a { text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500; }
+        nav .nav-links li a:hover { background: rgba(255,255,255,0.25); }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 100px auto 50px; padding: 0 20px; text-align: center; position: relative; z-index: 2; }
+        .container h1 { font-size: 3rem; margin-bottom: 50px; color: #f0f0f0; text-shadow: 0 0 15px rgba(255,255,255,0.1); }
+
+        /* Table */
+        table {
+            width: 80%;
+            margin: auto;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        th, td { padding: 15px 20px; text-align: left; color: #fff; }
+        th { background: rgba(255,255,255,0.1); font-size: 1.1rem; }
+        tr:nth-child(even) { background: rgba(255,255,255,0.05); }
+        tr:hover { background: rgba(255,255,255,0.15); }
+
+        /* Delete button */
+        .delete-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,0,0,0.6);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .delete-btn:hover { background: rgba(255,0,0,0.85); transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">
+            <a href="{% url 'admin_side:admin_dashboard' %}" style="text-decoration: none; color: inherit;">
+                <i class="fas fa-cogs"></i> Admin Dashboard
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{% url 'admin_side:manage_departments' %}">Departments</a></li>
+            <li><a href="{% url 'admin_side:manage_semesters' %}">Semesters</a></li>
+            <li><a href="{% url 'admin_side:manage_courses' %}">Courses</a></li>
+            <li><a href="{% url 'admin_side:manage_faculty' %}">Faculty</a></li>
+            <li><a href="{% url 'admin_side:special_requests' %}">Requests</a></li>
+            <li><a href="{% url 'admin_side:add_section' %}">Section</a></li>
+            <li><a href="{% url 'admin_side:add_meetings' %}"><i class="fas fa-clock"></i> Meetings</a></li>
+            <li><a href="{% url 'admin_side:add_rooms' %}">Rooms</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1>All Faculty</h1>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Faculty ID</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Preference 1</th>
+                    <th>Preference 2</th>
+                    <th>Preference 3</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for faculty in faculties %}
+                <tr id="faculty-{{ faculty.id }}">
+                    <td>{{ faculty.faculty_id }}</td>
+                    <td>{{ faculty.name|default:"-" }}</td>
+                    <td>{{ faculty.role|default:"-" }}</td>
+                    <td>{{ faculty.preference1.course_name|default:"-" }}</td>
+                    <td>{{ faculty.preference2.course_name|default:"-" }}</td>
+                    <td>{{ faculty.preference3.course_name|default:"-" }}</td>
+                    <td>
+                        <form method="POST" action="{% url 'admin_side:delete_faculty' faculty.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-btn"><i class="fas fa-trash-alt"></i> Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No faculty records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

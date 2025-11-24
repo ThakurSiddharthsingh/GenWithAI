@@ -1,0 +1,216 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Departments</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { height: 100%; width: 100%; overflow-x: hidden; background: #0b0c2a; color: #fff; }
+
+        /* 🌌 Cosmic Background */
+        body { background: radial-gradient(circle at top, #0f1638 0%, #0b0c2a 80%); }
+
+        /* Navbar */
+        nav {
+            width: 100%; height: 70px;
+            background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 5;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; letter-spacing: 1px; }
+        nav .nav-links { display: flex; list-style: none; gap: 20px; align-items: center; }
+        nav .nav-links li a, nav .nav-links li form button {
+            text-decoration: none; color: #fff; padding: 8px 16px;
+            border-radius: 10px; background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease; font-weight: 500; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        nav .nav-links li a:hover, nav .nav-links li form button:hover { background: rgba(255,255,255,0.25); }
+        nav .nav-links li form { margin: 0; }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 100px auto 50px auto; padding: 0 20px; text-align: center; }
+        .container h1 { font-size: 3rem; margin-bottom: 50px; color: #f0f0f0; text-shadow: 0 0 15px rgba(255,255,255,0.1); }
+
+        /* Form */
+        .form-container { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-bottom: 50px; }
+        .form-container input {
+            width: 60%; padding: 15px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+            outline: none; font-size: 1rem;
+            background: rgba(0,0,0,0.2);
+            color: #fff; transition: all 0.3s ease;
+        }
+        .form-container input:focus {
+            border-color: #a8c0ff;
+            background: rgba(0,0,0,0.3);
+            box-shadow: 0 0 10px rgba(168,192,255,0.2);
+        }
+
+        /* Cosmic Glow Button */
+        .form-container button {
+            cursor: pointer; padding: 12px 25px; font-size: 1rem; border-radius: 10px;
+            border: none; background: linear-gradient(45deg, #8A2387, #E94057);
+            color: #fff; transition: all 0.3s ease; width: 60%; text-align: center;
+            font-weight: 700;
+        }
+        .form-container button:hover {
+            box-shadow: 0 5px 20px rgba(233, 64, 87, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Cards */
+        .grid-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .card {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1));
+            border-radius: 20px; padding: 40px 20px;
+            text-decoration: none; color: #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+            backdrop-filter: blur(10px); text-align: center; overflow: hidden;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(168,192,255,0.1), transparent 70%);
+            filter: blur(80px);
+            z-index: 0;
+        }
+        .card i, .card h2, .card p { position: relative; z-index: 1; }
+        .card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.6); background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2)); }
+        .card i { font-size: 3rem; margin-bottom: 20px; display: block; color: #a8c0ff; transition: transform 0.4s ease, color 0.4s ease; }
+        .card:hover i { transform: rotate(15deg) scale(1.2); color: #c3f0ff; }
+        .card h2 { font-size: 1.5rem; margin-bottom: 10px; color: #f0f0f0; }
+        .card p { font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.8); }
+
+        /* Stars */
+        .star { position: absolute; border-radius: 50%; background: white; opacity: 0.3; }
+        .shooting-star { position: fixed; width: 120px; height: 2px; background: linear-gradient(0deg, white, rgba(255,255,255,0)); border-radius: 50%; pointer-events: none; z-index: 4; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">
+            <a href="{% url 'admin_side:admin_dashboard' %}" style="text-decoration: none; color: inherit;">
+                 Admin Dashboard
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{% url 'admin_side:admin_tasks' %}"><i class="fas fa-arrow-left"></i> Back</a></li>
+            <li>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Body -->
+    <div class="container">
+        <h1>Manage Departments</h1>
+
+        <!-- Add Department Form -->
+        <form method="POST" class="form-container">
+            {% csrf_token %}
+            <input type="text" name="dept_id" placeholder="Department ID" required>
+            <input type="text" name="name" placeholder="Department Name" required>
+            <button type="submit"><i class="fas fa-plus"></i> Add Department</button>
+        </form>
+
+        <!-- Cards -->
+        <div class="grid-card">
+            <a href="{% url 'admin_side:import_departments' %}" class="card">
+                <i class="fas fa-file-import"></i>
+                <h2>Import Departments</h2>
+                <p>Import multiple departments from CSV.</p>
+            </a>
+            <a href="{% url 'admin_side:view_departments' %}" class="card">
+                <i class="fas fa-eye"></i>
+                <h2>View Departments</h2>
+                <p>See all existing departments.</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stars Animation -->
+    <script>
+        const stars = [];
+        const numStars = 700;
+        function generateStars() {
+            const pageHeight = document.body.scrollHeight;
+            const pageWidth = window.innerWidth;
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 1;
+                star.style.width = star.style.height = `${size}px`;
+                star.style.top = `${Math.random() * pageHeight}px`;
+                star.style.left = `${Math.random() * pageWidth}px`;
+                star.style.opacity = Math.random() * 0.4 + 0.1;
+                document.body.appendChild(star);
+                stars.push({
+                    el: star,
+                    x: parseFloat(star.style.left),
+                    y: parseFloat(star.style.top),
+                    speedX: 0.03 + Math.random() * 0.08,
+                    speedY: 0.01 + Math.random() * 0.03
+                });
+            }
+        }
+
+        generateStars();
+
+        function animateStars() {
+            const pageHeight = document.body.scrollHeight;
+            const pageWidth = window.innerWidth;
+            stars.forEach(s => {
+                s.x += s.speedX;
+                s.y += s.speedY;
+                if (s.x > pageWidth) s.x = 0;
+                if (s.y > pageHeight) s.y = 0;
+                s.el.style.left = s.x + 'px';
+                s.el.style.top = s.y + 'px';
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        function shootingStar() {
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const startX = Math.random() * width * 0.5;
+            const startY = Math.random() * height * 0.5;
+            star.style.left = startX + 'px';
+            star.style.top = startY + 'px';
+            document.body.appendChild(star);
+
+            const distance = Math.random() * 400 + 300;
+            const duration = Math.random() * 1500 + 1000;
+
+            star.animate([
+                { transform: 'translate(0,0) rotate(45deg)', opacity: 1 },
+                { transform: `translate(${distance}px, ${distance}px) rotate(45deg)`, opacity: 0 }
+            ], { duration, easing: 'ease-out' });
+
+            setTimeout(() => { star.remove(); }, duration);
+        }
+
+        setInterval(shootingStar, 2500);
+    </script>
+
+</body>
+</html>

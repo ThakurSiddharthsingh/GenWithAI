@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Aura - Intelligent Timetable Generator</title>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto', sans-serif; }
+        html, body { height:100%; width:100%; overflow-x:hidden; background:#0b0c2a; color:#fff; scroll-behavior:smooth; }
+        a { text-decoration:none; color: inherit; }
+
+        /* Navbar */
+        nav {
+            width:100%; height:70px; background: rgba(255,255,255,0.05);
+            display:flex; justify-content:space-between; align-items:center;
+            padding:0 40px; backdrop-filter: blur(10px);
+            border-bottom:1px solid rgba(255,255,255,0.1); position:sticky; top:0; z-index:10;
+        }
+        nav .logo { font-size:1.8rem; font-weight:700; color:#f5f3ce; letter-spacing:1px; }
+        nav .nav-links { display:flex; list-style:none; gap:25px; }
+        nav .nav-links li a {
+            display:flex; align-items:center; gap:6px; padding:6px 16px; border-radius:10px;
+            color:#fff; font-weight:500; background: rgba(255,255,255,0.08); transition:0.3s ease;
+        }
+        nav .nav-links li a:hover { background: rgba(255,255,255,0.15); }
+
+        /* Hero Section */
+        .hero {
+            position:relative; height:100vh; width:100%;
+            display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
+            overflow:hidden; padding:0 20px;
+        }
+        .hero video {
+            position:absolute; top:0; left:0; width:100%; height:100%;
+            object-fit:cover; z-index:0; filter: brightness(0.55);
+        }
+        .hero::before {
+            content:""; position:absolute; top:0; left:0; width:100%; height:100%;
+            background: rgba(11,12,42,0.25); z-index:1; 
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            border-radius:50%;
+            background: rgba(245,243,206,0.6);
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(0) translateX(0); opacity:0.8; }
+            50% { transform: translateY(-40px) translateX(20px); opacity:0.4; }
+            100% { transform: translateY(0) translateX(0); opacity:0.8; }
+        }
+
+        .hero h1 {
+            font-size:5rem; font-weight:700; z-index:2; position:relative;
+            color:#f5f3ce; letter-spacing:2px;
+        }
+        .hero p {
+            font-size:1.3rem; max-width:650px; line-height:1.6; color: rgba(245,243,206,0.9); margin-top:20px; z-index:2;
+        }
+        .hero a.cta {
+            display:inline-block; margin-top:35px; padding:14px 40px; font-size:1.1rem; font-weight:600;
+            border-radius:25px; color:#f5f3ce; background: rgba(255,255,255,0.07); backdrop-filter: blur(5px);
+            box-shadow:0 0 15px rgba(245,243,206,0.3); z-index:2;
+            transition: all 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hero a.cta:hover { background: rgba(255,255,255,0.12); transform: scale(1.05); box-shadow:0 0 25px rgba(245,243,206,0.4); }
+
+        /* Why Aura Section */
+        .why-aura {
+            padding:90px 20px; background: linear-gradient(180deg,#0b0c2a,#141c36);
+            text-align:center; position:relative; z-index:2;
+        }
+        .why-aura h2 { font-size:2.8rem; margin-bottom:50px; color:#f5f3ce; letter-spacing:1px; }
+
+        .cards {
+            display:grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+            gap:35px; max-width:1200px; margin:0 auto;
+        }
+        .card {
+            background: rgba(20,28,54,0.75); border-radius:20px; padding:35px; text-align:center;
+            box-shadow:0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(245,243,206,0.2);
+            transition: transform 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;
+            position: relative; overflow: hidden;
+        }
+        .card::before {
+            content:""; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+            background: radial-gradient(circle, rgba(245,243,206,0.15), transparent 70%);
+            animation: rotateGlow 12s linear infinite; z-index:0;
+        }
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow:0 20px 40px rgba(0,0,0,0.6);
+            background: rgba(20,28,54,0.9);
+        }
+        .card i {
+            font-size:2.8rem; margin-bottom:18px; color:#f5f3ce; position:relative; z-index:2;
+            animation: pulse 2.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity:1; }
+            50% { transform: scale(1.15); opacity:0.7; }
+        }
+        .card h3 { font-size:1.5rem; margin-bottom:12px; color:#f5f3ce; position:relative; z-index:2; }
+        .card p { font-size:0.95rem; line-height:1.5; color: rgba(245,243,206,0.85); position:relative; z-index:2; }
+
+        @media(max-width:768px){ 
+            .hero h1{ font-size:3.8rem;} 
+            .hero p{ font-size:1.1rem;} 
+            .hero a.cta{ padding:12px 30px; font-size:1rem;} 
+        }
+        @media(max-width:480px){ 
+            .hero h1{ font-size:2.8rem;} 
+            .hero p{ font-size:1rem;} 
+            .hero a.cta{ padding:10px 25px; font-size:0.95rem;} 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo"><i class="fas fa-cogs"></i> Aura</div>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="{% url 'login' %}"><i class="fas fa-right-to-bracket"></i> Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+        <video autoplay muted loop playsinline>
+            <source src="{% static 'videos/background.mp4' %}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Subtle Particles -->
+        <div class="particle" style="width:5px;height:5px;top:15%;left:25%;animation-duration:25s;"></div>
+        <div class="particle" style="width:7px;height:7px;top:60%;left:70%;animation-duration:30s;"></div>
+        <div class="particle" style="width:6px;height:6px;top:75%;left:40%;animation-duration:28s;"></div>
+        <div class="particle" style="width:4px;height:4px;top:35%;left:80%;animation-duration:40s;"></div>
+        <div class="particle" style="width:5px;height:5px;top:70%;left:15%;animation-duration:32s;"></div>
+
+        <h1>Aura</h1>
+        <p>Your intelligent assistant for generating dynamic, conflict-free timetables. Adaptable, efficient, and user-friendly — Aura streamlines scheduling for everyone.</p>
+        <a href="{% url 'login' %}" class="cta"><i class="fas fa-right-to-bracket"></i> Get Started</a>
+    </section>
+
+    <!-- Why Aura Section -->
+    <section id="why" class="why-aura">
+        <h2>why Aura?</h2>
+        <div class="cards">
+            <div class="card">
+                <i class="fas fa-bolt"></i>
+                <h3>Fast & Efficient</h3>
+                <p>Generates timetables instantly while minimizing conflicts and errors, saving valuable time.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-cogs"></i>
+                <h3>Fully Customizable</h3>
+                <p>Adapt schedules to your institution’s requirements including departments, faculty, and classrooms.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-lightbulb"></i>
+                <h3>Intelligent Suggestions</h3>
+                <p>Optimizes based on inputs, suggesting the best possible timetable configurations automatically.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-users"></i>
+                <h3>User-Friendly</h3>
+                <p>An intuitive interface ensures easy use for administrators, faculty, and students alike.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-lock"></i>
+                <h3>Secure & Reliable</h3>
+                <p>Data protection and access control ensure confidentiality of schedules and institutional details.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-cloud"></i>
+                <h3>Cloud-Ready</h3>
+                <p>Access timetables anywhere, anytime with seamless cloud integration.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Analytics & Reports</h3>
+                <p>Gain valuable insights through performance reports and scheduling analytics.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-rocket"></i>
+                <h3>Future-Proof</h3>
+                <p>Continuously evolving with AI-driven upgrades for smarter scheduling every semester.</p>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

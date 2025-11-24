@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { height: 100%; width: 100%; overflow: hidden; position: relative; background: #0b0c2a; color: #fff; }
+
+        /* Navbar */
+        nav {
+            width: 100%; height: 70px;
+            background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: relative; z-index: 2;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; letter-spacing: 1px; }
+        nav .user-info { display: flex; align-items: center; gap: 20px; }
+        nav .user-info a { text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500; }
+        nav .user-info a:hover { background: rgba(255,255,255,0.25); }
+
+        /* Container */
+        .container {
+            max-width: 1200px; margin: 100px auto 50px auto; padding: 0 20px; text-align: center; position: relative; z-index: 1;
+        }
+        .container h1 { font-size: 3rem; margin-bottom: 50px; color: #f0f0f0; text-shadow: 0 0 15px rgba(255,255,255,0.1); }
+
+        /* Grid Cards */
+        .grid-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1));
+            border-radius: 20px; padding: 40px 20px;
+            text-decoration: none; color: #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+        .card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.6); background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2)); }
+        .card i { font-size: 3rem; margin-bottom: 20px; display: block; color: #a8c0ff; transition: transform 0.4s ease, color 0.4s ease; }
+        .card:hover i { transform: rotate(15deg) scale(1.2); color: #c3f0ff; }
+        .card h2 { font-size: 1.5rem; margin-bottom: 10px; color: #f0f0f0; }
+        .card p { font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.8); }
+
+        /* Fade-in Animation */
+        .card, h1, nav { opacity: 0; animation: fadeIn 1s forwards; }
+        nav { animation-delay: 0.2s; } h1 { animation-delay: 0.4s; }
+        .card:nth-child(1) { animation-delay: 0.6s; }
+        .card:nth-child(2) { animation-delay: 0.8s; }
+        .card:nth-child(3) { animation-delay: 1s; }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            nav { flex-direction: column; gap: 10px; height: auto; padding: 15px; }
+            .container { margin-top: 70px; }
+        }
+
+        /* Stars */
+        .star { 
+            position: absolute; 
+            background: white; 
+            border-radius: 50%; 
+            opacity: 0.3; /* brighter stars */
+        }
+
+        /* Shooting Star */
+        .shooting-star {
+            position: absolute; width: 120px; height: 2px;
+            background: linear-gradient(0deg, white, rgba(255,255,255,0));
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo"><i class="fas fa-rocket"></i> Admin Dashboard</div>
+        <div class="user-info">
+            <span>Hello, {{ user.username }}</span>
+            <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <!-- Dashboard Body -->
+    <div class="container">
+        <h1>Dashboard</h1>
+        <div class="grid-card">
+            <a href="{% url 'admin_side:student_management' %}" class="card">
+                <i class="fas fa-user-graduate"></i>
+                <h2>Student Management</h2>
+                <p>Add, edit, or remove students, view student data.</p>
+            </a>
+            <a href="{% url 'admin_side:admin_tasks' %}" class="card">
+                <i class="fas fa-tasks"></i>
+                <h2>Admin Tasks</h2>
+                <p>Manage system settings, approvals, reports.</p>
+            </a>
+            <a href="{% url 'admin_side:faculty_management' %}" class="card">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h2>Faculty Management</h2>
+                <p>Add, edit, or remove faculty, assign courses.</p>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const numStars = 600;
+        const stars = [];
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        // Create background stars
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2 + 1; // slightly bigger
+            star.style.width = star.style.height = size + 'px';
+            star.style.left = Math.random() * width + 'px';
+            star.style.top = Math.random() * height + 'px';
+            document.body.appendChild(star);
+            stars.push({el: star, x: parseFloat(star.style.left), y: parseFloat(star.style.top), speed: 0.1 + Math.random()*0.2});
+        }
+
+        function animateStars() {
+            stars.forEach(s => {
+                s.x += s.speed;
+                s.y += s.speed*0.3;
+                if (s.x > width) s.x = 0;
+                if (s.y > height) s.y = 0;
+                s.el.style.left = s.x + 'px';
+                s.el.style.top = s.y + 'px';
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // Shooting Star aligned with diagonal movement
+        function shootingStar() {
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+
+            const startX = Math.random() * width * 0.5;
+            const startY = Math.random() * height * 0.5;
+            star.style.left = startX + 'px';
+            star.style.top = startY + 'px';
+
+            document.body.appendChild(star);
+
+            const distance = Math.random() * 400 + 300;
+            const duration = Math.random() * 1500 + 1000;
+
+            star.animate([
+                { transform: 'translate(0,0) rotate(45deg)', opacity: 1 },
+                { transform: `translate(${distance}px, ${distance}px) rotate(45deg)`, opacity: 0 }
+            ], {
+                duration: duration,
+                easing: 'ease-out'
+            });
+
+            setTimeout(() => { star.remove(); }, duration);
+        }
+
+        // Interval for multiple shooting stars
+        setInterval(shootingStar, 1500);
+
+        window.addEventListener('resize', () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title|default:"Add Meeting" }}</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <!-- Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { width: 100%; min-height: 100vh; background: #0b0c2a; color: #fff; padding-top: 70px; }
+
+        /* Navbar */
+        nav {
+            width: 100%; height: 70px; background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: fixed; top: 0; left: 0; z-index: 10;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; }
+        nav .nav-links { display: flex; gap: 15px; flex-wrap: wrap; list-style: none; }
+        nav .nav-links li a {
+            text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px;
+            background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500;
+        }
+        nav .nav-links li a:hover { background: rgba(255,255,255,0.25); }
+
+        /* Main container */
+        .main-container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+
+        h1 { text-align: center; margin-bottom: 30px; font-size: 2.5rem; color: #f0f0f0;
+             text-shadow: 0 0 10px rgba(255,255,255,0.1); }
+
+        /* Messages */
+        .messages { margin-bottom: 20px; text-align: center; }
+        .alert { padding: 12px; margin: 5px 0; border-radius: 8px; font-weight: 500; border: 1px solid transparent; }
+        .alert.success { background-color: rgba(40,167,69,0.2); border-color: rgba(40,167,69,0.5); color: #b8f5c8; }
+        .alert.error { background-color: rgba(220,53,69,0.2); border-color: rgba(220,53,69,0.5); color: #f5b8be; }
+
+        /* Form Card */
+        .form-card { background: rgba(255,255,255,0.05); padding: 30px; border-radius: 15px;
+                     box-shadow: 0 5px 20px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 40px; }
+        .form-card h2 { margin-bottom: 25px; color: #a8c0ff; font-size: 1.5rem; text-align: center; }
+
+        /* Form Grid */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: 1 / -1; }
+
+        label { margin-bottom: 6px; font-weight: 500; color: rgba(255,255,255,0.8); }
+        .form-control { padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+                        background: rgba(0,0,0,0.2); color: #fff; font-size: 1rem; transition: all 0.3s; }
+        .form-control:focus { outline: none; border-color: #a8c0ff; background: rgba(0,0,0,0.3);
+                              box-shadow: 0 0 10px rgba(168,192,255,0.2); }
+
+        /* Submit Button */
+        .btn-submit { background: linear-gradient(45deg,#8A2387,#E94057); color: #fff;
+                      padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer;
+                      font-weight: 700; transition: all 0.3s; grid-column: 1 / -1; font-size: 1.1rem; }
+        .btn-submit:hover { box-shadow: 0 5px 15px rgba(233,64,87,0.4); }
+
+        /* Action Cards */
+        .grid-card { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .card { background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1));
+                border-radius: 20px; padding: 40px 20px; text-decoration: none; color: #fff;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.4); transition: all 0.4s ease; backdrop-filter: blur(10px);
+                text-align: center; }
+        .card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .card i { font-size: 3rem; margin-bottom: 20px; display: block; color: #a8c0ff; }
+        .card h2 { font-size: 1.5rem; margin-bottom: 10px; color: #f0f0f0; }
+        .card p { font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.8); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo"><i class="fas fa-university"></i> Admin Portal</div>
+        <ul class="nav-links">
+            <li><a href="{% url 'admin_side:admin_dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'admin_side:add_meetings' %}"><i class="fas fa-clock"></i> Meetings</a></li>
+            <li><a href="{% url 'admin_side:manage_courses' %}">Courses</a></li>
+            <li><a href="{% url 'admin_side:manage_faculty' %}">Faculty</a></li>
+        </ul>
+    </nav>
+
+    <div class="main-container">
+        <h1><i class="fas fa-clock"></i> Add Meeting</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <h2><i class="fas fa-plus-circle"></i> New Meeting</h2>
+            <form method="POST" class="form-grid">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group {% if field.name in 'meeting_id start_time end_time' %}full-width{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn-submit"><i class="fas fa-plus"></i> Save Meeting</button>
+            </form>
+        </div>
+
+        <div class="grid-card">
+            <a href="{% url 'admin_side:import_meetings' %}" class="card">
+                <i class="fas fa-file-import"></i>
+                <h2>Import Meetings</h2>
+                <p>Import multiple meetings from CSV files.</p>
+            </a>
+            <a href="{% url 'admin_side:view_meetings' %}" class="card">
+                <i class="fas fa-eye"></i>
+                <h2>View Meetings</h2>
+                <p>See all existing meetings in the system.</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            flatpickr("input[name='start_time']", { enableTime:true, noCalendar:true, dateFormat:"H:i", time_24hr:true, defaultHour:9, defaultMinute:0, minuteIncrement:5 });
+            flatpickr("input[name='end_time']", { enableTime:true, noCalendar:true, dateFormat:"H:i", time_24hr:true, defaultHour:17, defaultMinute:0, minuteIncrement:5 });
+        });
+    </script>
+
+</body>
+</html>

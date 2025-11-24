@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Rooms</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto', sans-serif; }
+        html, body { height: 100%; width: 100%; overflow-x: hidden; background: #0b0c2a; color: #fff; }
+
+        /* Navbar */
+        nav {
+            width:100%; height:70px;
+            background: rgba(255,255,255,0.05);
+            display:flex; justify-content:space-between; align-items:center;
+            padding:0 30px; backdrop-filter: blur(15px);
+            border-bottom:1px solid rgba(255,255,255,0.1); position: sticky; top:0; z-index:5;
+        }
+        nav .logo { font-size:1.8rem; font-weight:700; color:#f0f0f0; letter-spacing:1px; }
+        nav .nav-links { display:flex; list-style:none; gap:20px; }
+        nav .nav-links li a, nav .nav-links li form button { text-decoration:none; color:#fff; padding:8px 16px; border-radius:10px; background: rgba(255,255,255,0.1); display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:0.3s ease; }
+        nav .nav-links li a:hover, nav .nav-links li form button:hover { background: rgba(255,255,255,0.25); }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 100px auto 50px auto; padding: 0 20px; text-align:center; }
+        .container h1 { font-size:3rem; margin-bottom:50px; color:#f0f0f0; text-shadow:0 0 15px rgba(255,255,255,0.1); }
+
+        /* Form */
+        .form-container { display:flex; flex-direction:column; gap:20px; align-items:center; margin-bottom:50px; }
+        .form-group { width:60%; text-align:left; display:flex; flex-direction:column; gap:5px; }
+        .form-group label { font-weight:500; font-size:1rem; margin-bottom:5px; }
+        .form-group input, .form-group select {
+            width:100%; padding:12px 15px; border-radius:10px; border:1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color:#fff; font-size:1rem; transition:border-color 0.3s;
+        }
+        .form-group input::placeholder, .form-group select::placeholder { color: rgba(255,255,255,0.6); }
+        .form-group input:focus, .form-group select:focus { outline:none; border-color:#a8c0ff; }
+
+        .form-container button {
+            cursor:pointer; padding:12px 25px; font-size:1rem; border-radius:10px; border:none;
+            background: linear-gradient(135deg, #667eea, #764ba2); color:#fff; font-weight:600; transition:all 0.3s ease; width:60%;
+        }
+        .form-container button:hover { transform: scale(1.05); background: linear-gradient(135deg, #5a67d8, #6b46c1); }
+
+        /* Grid Cards */
+        .grid-card { display:grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap:30px; margin-bottom:50px; }
+        .card { background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1)); border-radius:20px; padding:40px 20px;
+                text-decoration:none; color:#fff; box-shadow:0 8px 25px rgba(0,0,0,0.4); transition:transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease; backdrop-filter:blur(10px); }
+        .card:hover { transform:translateY(-10px) scale(1.03); box-shadow:0 20px 40px rgba(0,0,0,0.6); background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2)); }
+        .card i { font-size:3rem; margin-bottom:20px; display:block; color:#a8c0ff; transition: transform 0.4s ease, color 0.4s ease; }
+        .card:hover i { transform: rotate(15deg) scale(1.2); color:#c3f0ff; }
+        .card h2 { font-size:1.5rem; margin-bottom:10px; color:#f0f0f0; }
+        .card p { font-size:1rem; line-height:1.6; color: rgba(255,255,255,0.8); }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">
+            <a href="{% url 'admin_side:admin_dashboard' %}" style="text-decoration:none;color:inherit;">
+                <i class="fas fa-cogs"></i> Admin Dashboard
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{% url 'admin_side:manage_departments' %}">Departments</a></li>
+            <li><a href="{% url 'admin_side:manage_semesters' %}">Semesters</a></li>
+            <li><a href="{% url 'admin_side:manage_courses' %}">Courses</a></li>
+            <li><a href="{% url 'admin_side:manage_faculty' %}">Faculty</a></li>
+            <li><a href="{% url 'admin_side:special_requests' %}">Requests</a></li>
+            <li><a href="{% url 'admin_side:add_section' %}">Section</a></li>
+            <li><a href="{% url 'admin_side:add_meetings' %}"><i class="fas fa-clock"></i> Meetings</a></li>
+            <li><a href="{% url 'admin_side:add_rooms' %}">Rooms</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1>Manage Rooms</h1>
+
+        <!-- Add Room Form -->
+        <form method="POST" class="form-container">
+            {% csrf_token %}
+
+            <!-- Category Dropdown -->
+
+
+            <!-- Room ID -->
+            <div class="form-group">
+                <label for="room_id">Room ID</label>
+                <input type="text" id="room_id" name="room_id" placeholder="Enter Room ID" required>
+            </div>
+
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="" disabled selected>Select Category</option>
+                    <option value="Lab">Lab</option>
+                    <option value="Theory">Theory</option>
+                </select>
+            </div>
+
+
+            <!-- Capacity -->
+            <div class="form-group">
+                <label for="capacity">Capacity</label>
+                <input type="number" id="capacity" name="capacity" placeholder="Enter Capacity" required>
+            </div>
+
+            <!-- Courses Dropdown (multi-select) -->
+            <div class="form-group">
+                <label for="courses">Courses</label>
+                <select id="courses" name="courses" multiple size="4">
+                    {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.course_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+
+            <button type="submit"><i class="fas fa-plus"></i> Add Room</button>
+        </form>
+
+        <!-- Cards: Import & View -->
+        <div class="grid-card">
+            <a href="{% url 'admin_side:import_rooms' %}" class="card">
+                <i class="fas fa-file-import"></i>
+                <h2>Import Rooms</h2>
+                <p>Upload multiple rooms via CSV.</p>
+            </a>
+            <a href="{% url 'admin_side:view_rooms' %}" class="card">
+                <i class="fas fa-eye"></i>
+                <h2>View Rooms</h2>
+                <p>See all existing rooms.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

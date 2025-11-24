@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Student Management</title>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}"> <!-- your shared CSS -->
+
+    <style>
+        body { background: #0b0c2a; color: #fff; font-family: 'Roboto', sans-serif; }
+        .container { max-width: 1200px; margin: 100px auto 50px; padding: 0 20px; }
+
+        /* Card wrapper for form and table */
+        .card { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px; margin-bottom: 50px; backdrop-filter: blur(10px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        h1 { text-align: center; margin-bottom: 30px; }
+
+        /* Messages */
+        .messages .success { color: #4caf50; }
+        .messages .error { color: #ff4d4d; }
+
+        /* Form */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #fff; }
+        input::placeholder { color: rgba(255,255,255,0.6); }
+
+        .checkbox-group { display: flex; align-items: center; gap: 10px; }
+        .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: #007bff; cursor: pointer; }
+        .checkbox-group label { margin: 0; cursor: pointer; }
+
+        .form-button { text-align: center; margin-top: 20px; }
+        .form-button button { padding: 12px 25px; background: #007bff; color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .form-button button:hover { background: #0056b3; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 30px; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; }
+        th { background: rgba(255,255,255,0.1); }
+        tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+
+        /* Navbar */
+        nav { width: 100%; height: 70px; background: rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; letter-spacing: 1px; }
+        nav .nav-links { display: flex; list-style: none; gap: 20px; }
+        nav .nav-links li a { text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500; }
+        nav .nav-links li a:hover { background: rgba(255,255,255,0.25); }
+
+        /* Stars */
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.3; }
+        .shooting-star { position: absolute; width: 120px; height: 2px; background: linear-gradient(0deg, white, rgba(255,255,255,0)); border-radius: 50%; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo"><i class="fas fa-user-graduate"></i> Student Management</div>
+    <ul class="nav-links">
+        <li><a href="{% url 'admin_side:manage_departments' %}">Departments</a></li>
+        <li><a href="{% url 'admin_side:manage_semesters' %}">Semesters</a></li>
+        <li><a href="{% url 'admin_side:manage_courses' %}">Courses</a></li>
+        <li><a href="{% url 'admin_side:manage_faculty' %}">Faculty</a></li>
+        <li><a href="{% url 'admin_side:special_requests' %}">Requests</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+
+    <h1>Student Management</h1>
+
+    <div class="card">
+
+        <!-- Messages -->
+        <div class="messages">
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Add User Form -->
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                {% if field.name == "is_staff" %}
+                    <div class="form-group checkbox-group">
+                        {{ field }}
+                        {{ field.label_tag }}
+                        {% if field.errors %}
+                            <p class="error">{{ field.errors }}</p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.errors %}
+                            <p class="error">{{ field.errors }}</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <div class="form-button">
+                <button type="submit"><i class="fas fa-user-plus"></i> Add User</button>
+            </div>
+        </form>
+
+        <!-- Existing Users Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Role</th>
+                    <th>Staff</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email|default:"-" }}</td>
+                    <td>{{ user.first_name|default:"-" }}</td>
+                    <td>{{ user.last_name|default:"-" }}</td>
+                    <td>{{ user.role|default:"-" }}</td>
+                    <td>{{ user.is_staff }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+    // Starry background
+    const numStars = 600;
+    const stars = [];
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    for (let i = 0; i < numStars; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 1;
+        star.style.width = star.style.height = size + 'px';
+        star.style.left = Math.random() * width + 'px';
+        star.style.top = Math.random() * height + 'px';
+        document.body.appendChild(star);
+        stars.push({el: star, x: parseFloat(star.style.left), y: parseFloat(star.style.top), speed: 0.1 + Math.random()*0.2});
+    }
+
+    function animateStars() {
+        stars.forEach(s => {
+            s.x += s.speed;
+            s.y += s.speed*0.3;
+            if (s.x > width) s.x = 0;
+            if (s.y > height) s.y = 0;
+            s.el.style.left = s.x + 'px';
+            s.el.style.top = s.y + 'px';
+        });
+        requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    function shootingStar() {
+        const star = document.createElement('div');
+        star.className = 'shooting-star';
+        const startX = Math.random() * width * 0.5;
+        const startY = Math.random() * height * 0.5;
+        star.style.left = startX + 'px';
+        star.style.top = startY + 'px';
+        document.body.appendChild(star);
+        const distance = Math.random() * 400 + 300;
+        const duration = Math.random() * 1500 + 1000;
+        star.animate([{ transform: 'translate(0,0) rotate(45deg)', opacity: 1 },
+                      { transform: `translate(${distance}px, ${distance}px) rotate(45deg)`, opacity: 0 }],
+                      { duration: duration, easing: 'ease-out' });
+        setTimeout(() => star.remove(), duration);
+    }
+
+    setInterval(shootingStar, 1500);
+    window.addEventListener('resize', () => { width = window.innerWidth; height = window.innerHeight; });
+</script>
+
+</body>
+</html>

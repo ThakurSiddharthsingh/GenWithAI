@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Import Meetings</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { height: 100%; width: 100%; overflow-x: hidden; background: #0b0c2a; color: #fff; position: relative; }
+
+        /* Navbar */
+        nav {
+            width: 100%; height: 70px;
+            background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 5;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; letter-spacing: 1px; }
+        nav .nav-links { display: flex; list-style: none; gap: 20px; }
+        nav .nav-links li a { text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500; }
+        nav .nav-links li a:hover { background: rgba(255,255,255,0.25); }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 100px auto 50px auto; padding: 0 20px; text-align: center; position: relative; z-index: 2; }
+        .container h1 { font-size: 3rem; margin-bottom: 50px; color: #f0f0f0; text-shadow: 0 0 15px rgba(255,255,255,0.1); }
+
+        /* Instruction Cards */
+        .grid-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+        .card {
+            background: linear-gradient(135deg, rgba(168,192,255,0.1), rgba(168,192,255,0.2));
+            border-radius: 25px; padding: 50px 30px;
+            text-decoration: none; color: #fff; box-shadow: 0 10px 35px rgba(0,0,0,0.5);
+            transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+            backdrop-filter: blur(10px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 220px;
+        }
+        .card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 25px 50px rgba(0,0,0,0.7); background: linear-gradient(135deg, rgba(168,192,255,0.2), rgba(168,192,255,0.35)); }
+        .card i { font-size: 3rem; margin-bottom: 20px; display: block; color: #a8c0ff; transition: transform 0.4s ease, color 0.4s ease; }
+        .card:hover i { transform: rotate(15deg) scale(1.2); }
+        .card h3 { font-size: 1.6rem; margin-bottom: 15px; color: #f0f0f0; }
+        .card p { font-size: 1.2rem; line-height: 1.6; color: rgba(255,255,255,0.9); }
+        .card code { color: #a8c0ff; font-weight: 600; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 5px; }
+
+        /* Form */
+        .form-container { display: flex; flex-direction: column; align-items: center; gap: 25px; margin-top: 50px; }
+        .form-container input[type="file"] {
+            padding: 14px 18px; border-radius: 12px; border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; font-size: 1.05rem;
+        }
+        .form-container button {
+            padding: 16px 40px; font-size: 1.2rem; border-radius: 20px; border: none;
+            background: rgba(168,192,255,0.25); color: #a8c0ff; cursor: pointer; font-weight: 700;
+            transition: all 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            text-shadow: 0 0 12px rgba(168,192,255,0.5);
+            box-shadow: 0 0 20px rgba(168,192,255,0.3);
+        }
+        .form-container button:hover { background: rgba(168,192,255,0.4); transform: scale(1.08); box-shadow: 0 0 30px rgba(168,192,255,0.6); }
+
+        /* Stars */
+        .star { position: absolute; border-radius: 50%; background: white; }
+        .shooting-star { position: fixed; width: 120px; height: 2px; background: linear-gradient(0deg, white, rgba(255,255,255,0)); border-radius: 50%; pointer-events: none; z-index: 4; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">
+            <a href="{% url 'admin_side:admin_dashboard' %}" style="text-decoration: none; color: inherit;">
+                <i class="fas fa-cogs"></i> Admin Dashboard
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{% url 'admin_side:manage_departments' %}">Departments</a></li>
+            <li><a href="{% url 'admin_side:manage_semesters' %}">Semesters</a></li>
+            <li><a href="{% url 'admin_side:manage_courses' %}">Courses</a></li>
+            <li><a href="{% url 'admin_side:manage_faculty' %}">Faculty</a></li>
+            <li><a href="{% url 'admin_side:special_requests' %}">Requests</a></li>
+            <li><a href="{% url 'admin_side:add_section' %}">Section</a></li>
+            <li><a href="{% url 'admin_side:add_meetings' %}"><i class="fas fa-clock"></i> Meetings</a></li>
+            <li><a href="{% url 'admin_side:add_rooms' %}">Rooms</a></li>
+        </ul>
+    </nav>
+
+    <!-- Container -->
+    <div class="container">
+        <h1>Import Meetings</h1>
+
+        <!-- Instruction Cards -->
+        <div class="grid-card">
+            <div class="card">
+                <i class="fas fa-info-circle"></i>
+                <h3>Instruction 1</h3>
+                <p>The CSV file must contain <strong>columns:</strong> <code>meeting_id, day, slot_start, slot_end, block_type</code>.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-info-circle"></i>
+                <h3>Instruction 2</h3>
+                <p>Ensure the CSV does not have any header row (or handle accordingly in backend).</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-info-circle"></i>
+                <h3>Instruction 3</h3>
+                <p>Only valid meeting entries will be imported.</p>
+            </div>
+        </div>
+
+        <!-- Upload Form -->
+        <form method="POST" enctype="multipart/form-data" class="form-container">
+            {% csrf_token %}
+            <input type="file" name="csv_file" accept=".csv" required>
+            <button type="submit"><i class="fas fa-file-import"></i> Import Meetings</button>
+        </form>
+
+        {% if message %}
+            <p style="margin-top:20px; color: #a8c0ff; font-weight:600;">{{ message }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Stars Script -->
+    <script>
+        const stars = [];
+        const numStars = 700; 
+
+        function generateStars() {
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 1;
+                star.style.width = star.style.height = `${size}px`;
+                star.style.top = `${Math.random() * document.body.scrollHeight}px`;
+                star.style.left = `${Math.random() * window.innerWidth}px`;
+                star.style.opacity = Math.random() * 0.4 + 0.1;
+                document.body.appendChild(star);
+                stars.push({el: star, x: parseFloat(star.style.left), y: parseFloat(star.style.top), speedX: 0.03 + Math.random()*0.08, speedY: 0.01 + Math.random()*0.03});
+            }
+        }
+        generateStars();
+
+        function animateStars() {
+            stars.forEach(s => {
+                s.x += s.speedX; s.y += s.speedY;
+                if (s.x > window.innerWidth) s.x = 0;
+                if (s.y > document.body.scrollHeight) s.y = 0;
+                s.el.style.left = s.x + 'px';
+                s.el.style.top = s.y + 'px';
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        function shootingStar() {
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            const startX = Math.random() * window.innerWidth * 0.5;
+            const startY = Math.random() * window.innerHeight * 0.5;
+            star.style.left = startX + 'px';
+            star.style.top = startY + 'px';
+            document.body.appendChild(star);
+            const distance = Math.random() * 400 + 300;
+            const duration = Math.random() * 1500 + 1000;
+            star.animate([{ transform: 'translate(0,0) rotate(45deg)', opacity: 1 },
+                          { transform: `translate(${distance}px, ${distance}px) rotate(45deg)`, opacity: 0 }], 
+                          { duration, easing: 'ease-out' });
+            setTimeout(() => { star.remove(); }, duration);
+        }
+        setInterval(shootingStar, 2500);
+
+        window.addEventListener('resize', () => {
+            stars.forEach(s => {
+                s.x = Math.random() * window.innerWidth;
+                s.y = Math.random() * document.body.scrollHeight;
+            });
+        });
+    </script>
+
+</body>
+</html>

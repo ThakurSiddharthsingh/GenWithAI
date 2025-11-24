@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Generate Timetable</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { height: 100%; width: 100%; overflow: hidden; position: relative; background: #0b0c2a; color: #fff; }
+
+        /* Navbar */
+        nav {
+            width: 100%; height: 70px;
+            background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: relative; z-index: 2;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; letter-spacing: 1px; }
+        nav .user-info { display: flex; align-items: center; gap: 20px; }
+        nav .user-info a { text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500; }
+        nav .user-info a:hover { background: rgba(255,255,255,0.25); }
+
+        /* Centered container */
+        .container {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: calc(100vh - 70px);
+            position: relative; z-index: 1;
+            gap: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1));
+            border-radius: 20px;
+            padding: 50px 30px;
+            text-align: center;
+            width: 420px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s forwards;
+            position: relative;
+        }
+
+        .card i.main-icon {
+            font-size: 4rem;
+            color: #c3f0ff;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #f0f0f0;
+            text-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+
+        .card p.description {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        .btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+        }
+
+        .success {
+            margin-top: 20px;
+            color: #28a745;
+            font-weight: 500;
+        }
+
+        /* Decorative bars */
+        .decor-bar {
+            width: 200px;
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #28a745, #00d4ff);
+            margin: 10px auto 20px auto;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95);} to { opacity: 1; transform: scale(1);} }
+
+        /* Stars */
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.3; }
+        .shooting-star {
+            position: absolute; width: 120px; height: 2px;
+            background: linear-gradient(0deg, white, rgba(255,255,255,0));
+            border-radius: 50%; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo"><i class="fas fa-calendar-alt"></i> Generate Timetable</div>
+        <div class="user-info">
+            <a href="{% url 'admin_side:admin_dashboard' %}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{% url 'admin_side:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <!-- Page Body -->
+    <div class="container">
+        <div class="card">
+            <i class="fas fa-cogs main-icon"></i>
+            <h2>Generate Timetable</h2>
+            <div class="decor-bar"></div>
+            <p class="description">Click the button below to automatically generate the timetable for all courses and labs. The system ensures no conflicts.</p>
+            <form method="post" action="{% url 'admin_side:generate_timetable' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn"><i class="fas fa-play"></i> Generate TT</button>
+            </form>
+            {% if message %}
+                <p class="success">{{ message }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const numStars = 600;
+        const stars = [];
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2 + 1;
+            star.style.width = star.style.height = size + 'px';
+            star.style.left = Math.random() * width + 'px';
+            star.style.top = Math.random() * height + 'px';
+            document.body.appendChild(star);
+            stars.push({el: star, x: parseFloat(star.style.left), y: parseFloat(star.style.top), speed: 0.1 + Math.random()*0.2});
+        }
+
+        function animateStars() {
+            stars.forEach(s => {
+                s.x += s.speed;
+                s.y += s.speed*0.3;
+                if (s.x > width) s.x = 0;
+                if (s.y > height) s.y = 0;
+                s.el.style.left = s.x + 'px';
+                s.el.style.top = s.y + 'px';
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        function shootingStar() {
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            const startX = Math.random() * width * 0.5;
+            const startY = Math.random() * height * 0.5;
+            star.style.left = startX + 'px';
+            star.style.top = startY + 'px';
+            document.body.appendChild(star);
+            const distance = Math.random() * 400 + 300;
+            const duration = Math.random() * 1500 + 1000;
+            star.animate([
+                { transform: 'translate(0,0) rotate(45deg)', opacity: 1 },
+                { transform: `translate(${distance}px, ${distance}px) rotate(45deg)`, opacity: 0 }
+            ], { duration: duration, easing: 'ease-out' });
+            setTimeout(() => { star.remove(); }, duration);
+        }
+        setInterval(shootingStar, 1500);
+
+        window.addEventListener('resize', () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+        });
+    </script>
+
+</body>
+</html>

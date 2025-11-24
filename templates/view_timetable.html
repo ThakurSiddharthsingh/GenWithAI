@@ -1,0 +1,114 @@
+{% load dict_utils %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Generated Timetable</title>
+
+    <style>
+        body {
+            background: #f5f6fa;
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .timetable-container {
+            margin-bottom: 40px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        table.timetable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 15px;
+        }
+
+        table.timetable th, table.timetable td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.timetable th {
+            background: #fafafa;
+            font-weight: bold;
+        }
+
+        .slot {
+            min-height: 60px;
+        }
+
+        .course-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .lab {
+            background: #fff3e0 !important;
+            border-left-color: #fb8c00 !important;
+        }
+
+        .theory {
+            background: #e8f5e9 !important;
+            border-left-color: #43a047 !important;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Generated Timetable</h2>
+
+{% for section, grid in sections.items %}
+<div class="timetable-container">
+    <h3>Section: {{ section }}</h3>
+
+    <table class="timetable">
+        <tr>
+            <th>Time</th>
+            {% for d in days %}
+                <th>{{ d }}</th>
+            {% endfor %}
+        </tr>
+
+        {% for time_slot in slot_labels %}
+        <tr>
+            <td><b>{{ time_slot }}</b></td>
+
+            {% with row=grid|get_item:time_slot %}
+                {% for d in days %}
+                    {% with entry=row|get_item:d %}
+                        {% if entry %}
+                        <td class="slot">
+                            <div class="course-box {% if entry.duration > 1 %}lab{% else %}theory{% endif %}">
+                                <b>{{ entry.course }}</b><br>
+                                Room: {{ entry.room }}<br>
+                                Teacher: {{ entry.teacher }}
+                            </div>
+                        </td>
+                        {% else %}
+                        <td class="slot"></td>
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
+            {% endwith %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+
+</body>
+</html>

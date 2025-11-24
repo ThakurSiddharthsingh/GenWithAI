@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title|default:"Manage Sections" }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { width: 100%; }
+        body { background: #0b0c2a; color: #fff; min-height: 100vh; padding-top: 70px; }
+        
+        /* Navigation Bar */
+        nav {
+            width: 100%; height: 70px; background: rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 30px; backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.1); position: fixed; top:0; left:0; z-index: 10;
+        }
+        nav .logo { font-size: 1.8rem; font-weight: 700; color: #f0f0f0; }
+        nav .user-info a { text-decoration: none; color: #fff; padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.1); transition: all 0.3s ease; font-weight: 500; }
+        nav .user-info a:hover { background: rgba(255,255,255,0.25); }
+        
+        /* Main Content */
+        .main-container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        h1 { font-size: 2.5rem; margin-bottom: 30px; text-align: center; color: #f0f0f0; text-shadow: 0 0 10px rgba(255,255,255,0.1); }
+        
+        /* Messages (Alerts) */
+        .messages { margin-bottom: 20px; text-align: center; }
+        .alert { padding: 12px; margin: 5px 0; border-radius: 8px; font-weight: 500; border: 1px solid transparent; }
+        .alert.success { background-color: rgba(40, 167, 69, 0.2); border-color: rgba(40, 167, 69, 0.5); color: #b8f5c8; }
+        .alert.error { background-color: rgba(220, 53, 69, 0.2); border-color: rgba(220, 53, 69, 0.5); color: #f5b8be; }
+        
+        /* Form Card & Elements */
+        .form-card { background: rgba(255, 255, 255, 0.05); padding: 30px; border-radius: 15px; margin-bottom: 40px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.1); }
+        .form-card h2 { margin-bottom: 25px; color: #a8c0ff; font-size: 1.5rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .full-width { grid-column: 1 / -1; } /* Class to make a field span both columns */
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
+        .form-control { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0,0,0,0.2); color: #fff; transition: all 0.3s; appearance: none; font-size: 1rem; }
+        select.form-control { background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 1rem center; background-size: .7em; padding-right: 2.5rem;}
+        .form-control:focus { outline: none; border-color: #a8c0ff; background: rgba(0,0,0,0.3); box-shadow: 0 0 10px rgba(168,192,255,0.2); }
+        .btn-submit { background: linear-gradient(45deg, #8A2387, #E94057); color: #fff; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.3s; margin-top: 10px; width: 100%; font-size: 1.1rem; }
+        .btn-submit:hover { box-shadow: 0 5px 15px rgba(233, 64, 87, 0.4); }
+        
+        /* Action Cards */
+        .grid-card { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .card { background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1)); border-radius: 20px; padding: 40px 20px; text-decoration: none; color: #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.4); transition: all 0.4s ease; backdrop-filter: blur(10px); text-align: center; }
+        .card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .card i { font-size: 3rem; margin-bottom: 20px; display: block; color: #a8c0ff; }
+        .card h2 { font-size: 1.5rem; margin-bottom: 10px; color: #f0f0f0; }
+        .card p { font-size: 1rem; line-height: 1.6; color: rgba(255,255,255,0.8); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><i class="fas fa-university"></i> Admin Portal</div>
+        <div class="user-info">
+            <a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <h1><i class="fas fa-sitemap"></i> Manage Sections</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <h2><i class="fas fa-plus-circle"></i> Add New Section</h2>
+            <form method="POST" action="{% url 'admin_side:add_section' %}">
+                {% csrf_token %}
+                <div class="form-grid">
+                    
+                    <div class="form-group full-width">
+                        <label for="{{ form.section_id.id_for_label }}">{{ form.section_id.label }}</label>
+                        {{ form.section_id }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.department_name.id_for_label }}">{{ form.department_name.label }}</label>
+                        {{ form.department_name }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.semester.id_for_label }}">{{ form.semester.label }}</label>
+                        {{ form.semester }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.section_number.id_for_label }}">{{ form.section_number.label }}</label>
+                        {{ form.section_number }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.section_capacity.id_for_label }}">{{ form.section_capacity.label }}</label>
+                        {{ form.section_capacity }}
+                    </div>
+
+                </div>
+                <button type="submit" class="btn-submit full-width"><i class="fas fa-plus"></i> Add Section</button>
+            </form>
+        </div>
+        
+        <div class="grid-card">
+            <a href="{% url 'admin_side:import_sections' %}" class="card"> 
+                <i class="fas fa-file-import"></i>
+                <h2>Import Sections</h2>
+                <p>Bulk upload sections from a CSV file.</p>
+            </a>
+            <a href="{% url 'admin_side:view_sections' %}" class="card">
+                <i class="fas fa-eye"></i>
+                <h2>View All Sections</h2>
+                <p>Browse and manage the complete list of sections.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

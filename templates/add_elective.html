@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Elective</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="mb-4">Add Elective</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'student_side:add_elective' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="elective" class="form-label">Elective Name</label>
+            <input type="text" class="form-control" id="elective" name="elective" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Elective</button>
+    </form>
+
+    <a href="{% url 'student_side:student_dashboard' %}" class="btn btn-link mt-3">Back to Dashboard</a>
+</div>
+
+</body>
+</html>

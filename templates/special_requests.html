@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Special Requests</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <style>
+        /* Reset & Body */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background: linear-gradient(135deg, #0b0c2a, #1c1d3a); color: #fff; padding: 20px; min-height: 100vh; }
+
+        h1 { text-align: center; margin-bottom: 40px; font-size: 2.8rem; color: #fff; text-shadow: 0 0 15px rgba(0, 123, 255, 0.7); }
+
+        .request-form { 
+            max-width: 650px; margin: 0 auto 50px auto; padding: 25px 30px; 
+            background: rgba(255,255,255,0.05); border-radius: 15px; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4); backdrop-filter: blur(10px);
+        }
+        .request-form label { display: block; font-weight: 500; margin: 15px 0 5px; }
+        .request-form input, .request-form select { 
+            width: 100%; padding: 12px 15px; margin-bottom: 10px; 
+            border-radius: 8px; border: none; background: rgba(255,255,255,0.1); 
+            color: #fff; transition: all 0.3s ease;
+        }
+        .request-form input:focus, .request-form select:focus { background: rgba(255,255,255,0.2); outline: none; }
+        .submit-btn { 
+            width: 100%; background: #007bff; padding: 12px; color: #fff; 
+            font-weight: 500; border: none; border-radius: 10px; cursor: pointer; 
+            transition: all 0.3s ease; font-size: 1rem;
+        }
+        .submit-btn:hover { background: #0056b3; transform: scale(1.03); }
+
+        table {
+            width: 95%; margin: 0 auto 50px auto; border-collapse: collapse; 
+            background: rgba(255,255,255,0.05); border-radius: 15px; overflow: hidden; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        th, td { padding: 15px 20px; text-align: center; color: #fff; transition: all 0.3s ease; }
+        th { background: rgba(0,123,255,0.6); font-weight: 500; font-size: 1.1rem; }
+        tr:nth-child(even) { background: rgba(255,255,255,0.08); }
+        tr:hover { background: rgba(0,123,255,0.2); }
+
+        .view-btn { 
+            padding: 8px 14px; border-radius: 8px; 
+            background: rgba(0,200,255,0.7); color: #fff; border: none; cursor: pointer; 
+            text-decoration: none; display: inline-block; transition: all 0.3s ease;
+        }
+        .view-btn:hover { background: rgba(0,150,255,0.9); transform: scale(1.05); }
+
+        @media (max-width: 768px) {
+            .request-form, table { width: 95%; }
+            th, td { padding: 12px 8px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Special Requests</h1>
+
+    <!-- Form to Add New Request -->
+    <div class="request-form">
+        <form method="POST" id="academic-request-form">
+            {% csrf_token %}
+            {{ form.department.label_tag }}{{ form.department }}
+            {{ form.semester.label_tag }}{{ form.semester }}
+            {{ form.request_type.label_tag }}{{ form.request_type }}
+            {{ form.supervisor_required.label_tag }}{{ form.supervisor_required }}
+            {{ form.faculty_supervisor_name.label_tag }}{{ form.faculty_supervisor_name }}
+            <button type="submit" class="submit-btn"><i class="fas fa-plus"></i> Add Request</button>
+        </form>
+    </div>
+
+    <!-- Table of existing requests -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Department</th>
+                <th>Semester</th>
+                <th>Type</th>
+                <th>Supervisor</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.request_id }}</td>
+                <td>{{ req.department.name }}</td>
+                <td>{{ req.semester.sem_number }}</td>
+                <td>{{ req.get_request_type_display }}</td>
+                <td>{{ req.faculty_supervisor_name.name|default:"-" }}</td>
+                <td>
+                    <a href="{% url 'admin_side:view_request' req.request_id %}" class="view-btn">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center;">No requests found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- AJAX for dependent dropdowns -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Load all faculty on page load
+            $.ajax({
+                url: "{% url 'admin_side:ajax_load_faculty' %}",
+                success: function(data) {
+                    $("#id_faculty_supervisor_name").html(data);
+                }
+            });
+
+            // When department changes, load corresponding semesters
+            $('#id_department').change(function() {
+                var deptId = $(this).val();
+                $.ajax({
+                    url: "{% url 'admin_side:ajax_load_semesters' %}",
+                    data: { 'department': deptId },
+                    success: function(data) {
+                        $("#id_semester").html(data);
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
